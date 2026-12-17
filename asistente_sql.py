@@ -218,7 +218,7 @@ def preguntar(pregunta, cliente=None, esquema=None, tablas=None, con_explicacion
             r.sql = validar_sql(resp.sql, tablas, exigir_anio=not PIDE_VARIOS_ANIOS.search(pregunta))
             r.columnas, r.filas = ejecutar(r.sql)
             r.error = None
-            r.respuesta = explicar(cliente, pregunta, r.columnas, r.filas) if con_explicacion else ""
+            r.respuesta = explicar(cliente, pregunta, r.columnas, r.filas) if con_explicacion else ""            
             break
         except (json.JSONDecodeError, ValidationError, SQLNoPermitido, pymysql.MySQLError) as e:
             r.error = f"{type(e).__name__}: {e}"

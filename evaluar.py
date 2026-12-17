@@ -23,7 +23,9 @@ from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
 
-import test1.asistente_sql as A
+import openai
+
+import asistente_sql as A
 from casos_eval import CASOS
 
 CARPETA = "evaluacion"
@@ -73,11 +75,17 @@ def comparar(oro_cols, oro_filas, gen_cols, gen_filas, ordenado=False):
 
 
 # --------------------------------- ejecución ---------------------------------
+# Solo se reintenta ante fallos TEMPORALES del proveedor; un error de programación (TypeError,
+# KeyError...) debe verse de inmediato, no esperarse 90 segundos.
+ERRORES_TEMPORALES = (openai.RateLimitError, openai.APIConnectionError,
+                      openai.APITimeoutError, openai.InternalServerError)
+
+
 def preguntar_con_reintento(pregunta, cliente, esquema, tablas, intentos=3):
     for i in range(intentos):
         try:
             return A.preguntar(pregunta, cliente, esquema, tablas, con_explicacion=False)
-        except Exception as e:                       # límites de la capa gratuita, red, etc.
+        except ERRORES_TEMPORALES as e:              # límites de la capa gratuita, red, etc.
             if i == intentos - 1:
                 raise
             espera = 30 * (i + 1)
